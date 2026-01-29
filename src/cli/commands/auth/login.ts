@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import { log } from "@clack/prompts";
 import pWaitFor from "p-wait-for";
+import open from "open";
 import {
   writeAuth,
   generateDeviceCode,
@@ -30,8 +31,13 @@ async function generateAndDisplayDeviceCode(): Promise<DeviceCodeResponse> {
 
   log.info(
     `Verification code: ${theme.styles.bold(deviceCodeResponse.userCode)}` +
-    `\nPlease confirm this code at: ${deviceCodeResponse.verificationUri}`
+    `\nPlease confirm this code at: ${theme.colors.links(deviceCodeResponse.verificationUri)}`
   );
+
+  // Auto-open browser in TTY environments
+  if (process.stdout.isTTY) {
+    await open(deviceCodeResponse.verificationUri);
+  }
 
   return deviceCodeResponse;
 }
