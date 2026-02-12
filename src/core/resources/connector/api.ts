@@ -187,7 +187,9 @@ export async function removeStripe(): Promise<RemoveStripeResponse> {
 
   let response: KyResponse;
   try {
-    response = await appClient.delete("payments/stripe");
+    response = await appClient.delete("payments/stripe", {
+      timeout: 60_000,
+    });
   } catch (error) {
     throw await ApiError.fromHttpError(error, "removing Stripe integration");
   }
