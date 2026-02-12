@@ -14,25 +14,6 @@ import {
 import type { AgentConfig, AgentConfigApiResponse } from "./schema.js";
 import { AgentConfigSchema } from "./schema.js";
 
-export function generateAgentConfigContent(name: string): string {
-  return `// Base44 Agent Configuration
-// Agent name must be lowercase alphanumeric with underscores only
-{
-  "name": "${name}",
-  // Brief description of what this agent does
-  "description": "",
-  // Detailed instructions for the agent's behavior
-  "instructions": "",
-  // Tool configurations - entity tools and backend function tools
-  // Entity tool example: { "entity_name": "tasks", "allowed_operations": ["read", "create"] }
-  // Function tool example: { "function_name": "send_email", "description": "Send an email" }
-  "tool_configs": [],
-  // Optional WhatsApp greeting message
-  "whatsapp_greeting": null
-}
-`;
-}
-
 async function readAgentFile(agentPath: string): Promise<AgentConfig> {
   const parsed = await readJsonFile(agentPath);
   const result = AgentConfigSchema.safeParse(parsed);
@@ -41,7 +22,7 @@ async function readAgentFile(agentPath: string): Promise<AgentConfig> {
     throw new SchemaValidationError(
       "Invalid agent file",
       result.error,
-      agentPath
+      agentPath,
     );
   }
 
@@ -59,7 +40,7 @@ export async function readAllAgents(agentsDir: string): Promise<AgentConfig[]> {
   });
 
   const agents = await Promise.all(
-    files.map((filePath) => readAgentFile(filePath))
+    files.map((filePath) => readAgentFile(filePath)),
   );
 
   const names = new Set<string>();
@@ -75,7 +56,7 @@ export async function readAllAgents(agentsDir: string): Promise<AgentConfig[]> {
 
 export async function writeAgents(
   agentsDir: string,
-  remoteAgents: AgentConfigApiResponse[]
+  remoteAgents: AgentConfigApiResponse[],
 ): Promise<{ written: string[]; deleted: string[] }> {
   const existingAgents = await readAllAgents(agentsDir);
   const newNames = new Set(remoteAgents.map((a) => a.name));

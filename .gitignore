@@ -29,7 +29,6 @@ packages/*/dist/
 .pnp.*
 
 # IDE
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -81,4 +80,3 @@ coverage/
 
 # Worktrees
 .worktrees/
-

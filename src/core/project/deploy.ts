@@ -24,7 +24,7 @@ export function hasResourcesToDeploy(projectData: ProjectData): boolean {
 /**
  * Result of deploying all project resources.
  */
-export interface DeployAllResult {
+interface DeployAllResult {
   /**
    * The app URL if a site was deployed, undefined otherwise.
    */
@@ -38,7 +38,7 @@ export interface DeployAllResult {
  * @returns The deployment result including app URL if site was deployed
  */
 export async function deployAll(
-  projectData: ProjectData
+  projectData: ProjectData,
 ): Promise<DeployAllResult> {
   const { project, entities, functions, agents } = projectData;
 

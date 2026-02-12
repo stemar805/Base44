@@ -6,12 +6,12 @@ import {
   removeStripe,
   setConnector,
 } from "./api.js";
-import {
-  type ConnectorResource,
-  type IntegrationType,
-  type SetConnectorResponse,
-  STRIPE_CONNECTOR_TYPE,
+import type {
+  ConnectorResource,
+  IntegrationType,
+  SetConnectorResponse,
 } from "./schema.js";
+import { STRIPE_CONNECTOR_TYPE } from "./schema.js";
 
 type SharedSyncResult =
   | { type: IntegrationType; action: "synced" }
@@ -36,18 +36,18 @@ export type ConnectorSyncResult =
   | OAuthSyncResult
   | StripeSyncResult;
 
-export interface PushConnectorsResponse {
+interface PushConnectorsResponse {
   results: ConnectorSyncResult[];
 }
 
 export async function pushConnectors(
-  connectors: ConnectorResource[]
+  connectors: ConnectorResource[],
 ): Promise<PushConnectorsResponse> {
   const stripeConnector = connectors.find(
-    (c) => c.type === STRIPE_CONNECTOR_TYPE
+    (c) => c.type === STRIPE_CONNECTOR_TYPE,
   );
   const oauthConnectors = connectors.filter(
-    (c) => c.type !== STRIPE_CONNECTOR_TYPE
+    (c) => c.type !== STRIPE_CONNECTOR_TYPE,
   );
 
   const oauthResults = await syncOAuthConnectors(oauthConnectors);
@@ -62,7 +62,7 @@ export async function pushConnectors(
 }
 
 async function syncOAuthConnectors(
-  connectors: ConnectorResource[]
+  connectors: ConnectorResource[],
 ): Promise<ConnectorSyncResult[]> {
   const results: ConnectorSyncResult[] = [];
   const upstream = await listConnectors();
@@ -72,9 +72,9 @@ async function syncOAuthConnectors(
     try {
       const response = await setConnector(
         connector.type,
-        connector.scopes ?? []
+        connector.scopes ?? [],
       );
-      results.push(setResponseToResult(connector.type, response));
+      results.push(getConnectorSyncResult(connector.type, response));
     } catch (err) {
       results.push({
         type: connector.type,
@@ -85,16 +85,16 @@ async function syncOAuthConnectors(
   }
 
   for (const upstreamConnector of upstream.integrations) {
-    if (!localTypes.has(upstreamConnector.integration_type)) {
+    if (!localTypes.has(upstreamConnector.integrationType)) {
       try {
-        await removeConnector(upstreamConnector.integration_type);
+        await removeConnector(upstreamConnector.integrationType);
         results.push({
-          type: upstreamConnector.integration_type,
+          type: upstreamConnector.integrationType,
           action: "removed",
         });
       } catch (err) {
         results.push({
-          type: upstreamConnector.integration_type,
+          type: upstreamConnector.integrationType,
           action: "error",
           error: err instanceof Error ? err.message : String(err),
         });
@@ -106,7 +106,7 @@ async function syncOAuthConnectors(
 }
 
 async function syncStripeConnector(
-  localStripe: ConnectorResource | undefined
+  localStripe: ConnectorResource | undefined,
 ): Promise<ConnectorSyncResult | null> {
   const remoteStatus = await fetchStripeRemoteStatus();
 
@@ -140,7 +140,9 @@ async function fetchStripeRemoteStatus(): Promise<
   { stripe_mode: string | null; sandbox_claim_url?: string | null } | "error"
 > {
   try {
-    return await getStripeStatus();
+    const status = await getStripeStatus();
+    if (!status) return "error";
+    return status;
   } catch {
     return "error";
   }
@@ -182,30 +184,30 @@ function stripeError(error: string): SharedSyncResult {
   return { type: STRIPE_CONNECTOR_TYPE, action: "error", error };
 }
 
-function setResponseToResult(
+function getConnectorSyncResult(
   type: IntegrationType,
-  response: SetConnectorResponse
+  response: SetConnectorResponse,
 ): ConnectorSyncResult {
   if (response.error === "different_user") {
     return {
       type,
       action: "error",
       error:
-        response.error_message ||
-        `Already connected by ${response.other_user_email ?? "another user"}`,
+        response.errorMessage ||
+        `Already connected by ${response.otherUserEmail ?? "another user"}`,
     };
   }
 
-  if (response.already_authorized) {
+  if (response.alreadyAuthorized) {
     return { type, action: "synced" };
   }
 
-  if (response.redirect_url) {
+  if (response.redirectUrl) {
     return {
       type,
       action: "needs_oauth",
-      redirectUrl: response.redirect_url,
-      connectionId: response.connection_id ?? "",
+      redirectUrl: response.redirectUrl,
+      connectionId: response.connectionId ?? "",
     };
   }
 

@@ -6,7 +6,7 @@ const BASE_URL = "https://app.base44.com";
 
 // ─── RESPONSE TYPES ──────────────────────────────────────────
 
-export interface DeviceCodeResponse {
+interface DeviceCodeResponse {
   device_code: string;
   user_code: string;
   verification_uri: string;
@@ -14,50 +14,50 @@ export interface DeviceCodeResponse {
   interval: number;
 }
 
-export interface TokenResponse {
+interface TokenResponse {
   access_token: string;
   refresh_token: string;
   expires_in: number;
   token_type: string;
 }
 
-export interface UserInfoResponse {
+interface UserInfoResponse {
   email: string;
   name?: string;
 }
 
-export interface EntitiesPushResponse {
+interface EntitiesPushResponse {
   created: string[];
   updated: string[];
   deleted: string[];
 }
 
-export interface FunctionsPushResponse {
+interface FunctionsPushResponse {
   deployed: string[];
   deleted: string[];
   errors: Array<{ name: string; message: string }> | null;
 }
 
-export interface SiteDeployResponse {
+interface SiteDeployResponse {
   app_url: string;
 }
 
-export interface SiteUrlResponse {
+interface SiteUrlResponse {
   url: string;
 }
 
-export interface AgentsPushResponse {
+interface AgentsPushResponse {
   created: string[];
   updated: string[];
   deleted: string[];
 }
 
-export interface AgentsFetchResponse {
+interface AgentsFetchResponse {
   items: Array<{ name: string; [key: string]: unknown }>;
   total: number;
 }
 
-export interface ConnectorsListResponse {
+interface ConnectorsListResponse {
   integrations: Array<{
     integration_type: string;
     status: string;
@@ -66,7 +66,7 @@ export interface ConnectorsListResponse {
   }>;
 }
 
-export interface ConnectorSetResponse {
+interface ConnectorSetResponse {
   redirect_url: string | null;
   connection_id: string | null;
   already_authorized: boolean;
@@ -75,58 +75,48 @@ export interface ConnectorSetResponse {
   other_user_email?: string;
 }
 
-export interface ConnectorOAuthStatusResponse {
+interface ConnectorOAuthStatusResponse {
   status: "ACTIVE" | "FAILED" | "PENDING";
 }
 
-export interface ConnectorRemoveResponse {
+interface ConnectorRemoveResponse {
   status: "removed";
   integration_type: string;
 }
 
-export interface StripeInstallResponse {
+interface StripeInstallResponse {
   already_installed: boolean;
   claim_url: string | null;
 }
 
-export interface StripeStatusResponse {
+interface StripeStatusResponse {
   stripe_mode: "sandbox" | "live" | null;
   sandbox_claim_url?: string | null;
 }
 
-export interface StripeRemoveResponse {
+interface StripeRemoveResponse {
   success: boolean;
 }
 
-export interface CreateAppResponse {
+interface CreateAppResponse {
   id: string;
   name: string;
 }
 
-export interface ErrorResponse {
+interface ListProjectsResponse {
+  id: string;
+  name: string;
+  user_description?: string | null;
+  is_managed_source_code?: boolean;
+}
+
+interface ErrorResponse {
   status: number;
   body?: unknown;
 }
 
 // ─── MOCK CLASS ──────────────────────────────────────────────
 
-/**
- * Typed API mock for Base44 endpoints.
- *
- * Method naming convention:
- * - `mock<Resource>()` - Mock successful response
- * - `mock<Resource>Error()` - Mock error response
- *
- * @example
- * ```typescript
- * // Success responses
- * api.mockEntitiesPush({ created: ["User"], updated: [], deleted: [] });
- * api.mockAgentsFetch({ items: [{ name: "support" }], total: 1 });
- *
- * // Error responses
- * api.mockEntitiesPushError({ status: 500, body: { error: "Server error" } });
- * ```
- */
 export class Base44APIMock {
   private handlers: RequestHandler[] = [];
 
@@ -134,217 +124,222 @@ export class Base44APIMock {
 
   // ─── AUTH ENDPOINTS ────────────────────────────────────────
 
-  /** Mock POST /oauth/device/code - Start device authorization flow */
   mockDeviceCode(response: DeviceCodeResponse): this {
     this.handlers.push(
       http.post(`${BASE_URL}/oauth/device/code`, () =>
-        HttpResponse.json(response)
-      )
+        HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock POST /oauth/token - Exchange code for tokens or refresh */
   mockToken(response: TokenResponse): this {
     this.handlers.push(
-      http.post(`${BASE_URL}/oauth/token`, () => HttpResponse.json(response))
+      http.post(`${BASE_URL}/oauth/token`, () => HttpResponse.json(response)),
     );
     return this;
   }
 
-  /** Mock GET /oauth/userinfo - Get authenticated user info */
   mockUserInfo(response: UserInfoResponse): this {
     this.handlers.push(
-      http.get(`${BASE_URL}/oauth/userinfo`, () => HttpResponse.json(response))
+      http.get(`${BASE_URL}/oauth/userinfo`, () => HttpResponse.json(response)),
     );
     return this;
   }
 
   // ─── APP-SCOPED ENDPOINTS ──────────────────────────────────
 
-  /** Mock PUT /api/apps/{appId}/entity-schemas - Push entities */
   mockEntitiesPush(response: EntitiesPushResponse): this {
     this.handlers.push(
       http.put(`${BASE_URL}/api/apps/${this.appId}/entity-schemas`, () =>
-        HttpResponse.json(response)
-      )
+        HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock PUT /api/apps/{appId}/backend-functions - Push functions */
   mockFunctionsPush(response: FunctionsPushResponse): this {
     this.handlers.push(
       http.put(`${BASE_URL}/api/apps/${this.appId}/backend-functions`, () =>
-        HttpResponse.json(response)
-      )
+        HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock POST /api/apps/{appId}/deploy-dist - Deploy site */
   mockSiteDeploy(response: SiteDeployResponse): this {
     this.handlers.push(
       http.post(`${BASE_URL}/api/apps/${this.appId}/deploy-dist`, () =>
-        HttpResponse.json(response)
-      )
+        HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock GET /api/apps/platform/{appId}/published-url - Get site URL */
   mockSiteUrl(response: SiteUrlResponse): this {
     this.handlers.push(
       http.get(
         `${BASE_URL}/api/apps/platform/${this.appId}/published-url`,
-        () => HttpResponse.json(response)
-      )
+        () => HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock PUT /api/apps/{appId}/agent-configs - Push agents */
   mockAgentsPush(response: AgentsPushResponse): this {
     this.handlers.push(
       http.put(`${BASE_URL}/api/apps/${this.appId}/agent-configs`, () =>
-        HttpResponse.json(response)
-      )
+        HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock GET /api/apps/{appId}/agent-configs - Fetch agents */
   mockAgentsFetch(response: AgentsFetchResponse): this {
     this.handlers.push(
       http.get(`${BASE_URL}/api/apps/${this.appId}/agent-configs`, () =>
-        HttpResponse.json(response)
-      )
+        HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
   // ─── CONNECTOR ENDPOINTS ──────────────────────────────────
 
-  /** Mock GET /api/apps/{appId}/external-auth/list - List connectors */
   mockConnectorsList(response: ConnectorsListResponse): this {
     this.handlers.push(
       http.get(`${BASE_URL}/api/apps/${this.appId}/external-auth/list`, () =>
-        HttpResponse.json(response)
-      )
+        HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock PUT /api/apps/{appId}/external-auth/integrations/{type} - Set connector */
   mockConnectorSet(response: ConnectorSetResponse): this {
     this.handlers.push(
       http.put(
         `${BASE_URL}/api/apps/${this.appId}/external-auth/integrations/:type`,
-        () => HttpResponse.json(response)
-      )
+        () =>
+          HttpResponse.json({
+            error: null,
+            error_message: null,
+            other_user_email: null,
+            ...response,
+          }),
+      ),
     );
     return this;
   }
 
-  /** Mock GET /api/apps/{appId}/external-auth/status - Get OAuth status */
   mockConnectorOAuthStatus(response: ConnectorOAuthStatusResponse): this {
     this.handlers.push(
       http.get(`${BASE_URL}/api/apps/${this.appId}/external-auth/status`, () =>
-        HttpResponse.json(response)
-      )
+        HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock DELETE /api/apps/{appId}/external-auth/integrations/{type}/remove */
   mockConnectorRemove(response: ConnectorRemoveResponse): this {
     this.handlers.push(
       http.delete(
         `${BASE_URL}/api/apps/${this.appId}/external-auth/integrations/:type/remove`,
-        () => HttpResponse.json(response)
-      )
+        () => HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
   // ─── STRIPE ENDPOINTS ─────────────────────────────────────
 
-  /** Mock POST /api/apps/{appId}/payments/stripe/install - Install Stripe */
   mockStripeInstall(response: StripeInstallResponse): this {
     this.handlers.push(
       http.post(
         `${BASE_URL}/api/apps/${this.appId}/payments/stripe/install`,
-        () => HttpResponse.json(response)
-      )
+        () => HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock GET /api/apps/{appId}/payments/stripe/status - Stripe status */
   mockStripeStatus(response: StripeStatusResponse): this {
     this.handlers.push(
       http.get(
         `${BASE_URL}/api/apps/${this.appId}/payments/stripe/status`,
-        () => HttpResponse.json(response)
-      )
+        () => HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock DELETE /api/apps/{appId}/payments/stripe - Remove Stripe */
   mockStripeRemove(response: StripeRemoveResponse): this {
     this.handlers.push(
       http.delete(`${BASE_URL}/api/apps/${this.appId}/payments/stripe`, () =>
-        HttpResponse.json(response)
-      )
+        HttpResponse.json(response),
+      ),
     );
     return this;
   }
 
-  /** Mock Stripe install to return an error */
   mockStripeInstallError(error: ErrorResponse): this {
     return this.mockError(
       "post",
       `/api/apps/${this.appId}/payments/stripe/install`,
-      error
+      error,
     );
   }
 
-  /** Mock Stripe status to return an error */
   mockStripeStatusError(error: ErrorResponse): this {
     return this.mockError(
       "get",
       `/api/apps/${this.appId}/payments/stripe/status`,
-      error
+      error,
     );
   }
 
-  /** Mock Stripe remove to return an error */
   mockStripeRemoveError(error: ErrorResponse): this {
     return this.mockError(
       "delete",
       `/api/apps/${this.appId}/payments/stripe`,
-      error
+      error,
     );
   }
 
   // ─── GENERAL ENDPOINTS ─────────────────────────────────────
 
-  /** Mock POST /api/apps - Create new app */
   mockCreateApp(response: CreateAppResponse): this {
     this.handlers.push(
-      http.post(`${BASE_URL}/api/apps`, () => HttpResponse.json(response))
+      http.post(`${BASE_URL}/api/apps`, () => HttpResponse.json(response)),
+    );
+    return this;
+  }
+
+  mockListProjects(response: ListProjectsResponse[]): this {
+    this.handlers.push(
+      http.get(`${BASE_URL}/api/apps`, () => HttpResponse.json(response)),
+    );
+    return this;
+  }
+
+  mockProjectEject(tarContent: Uint8Array = new Uint8Array()): this {
+    this.handlers.push(
+      http.get(
+        `${BASE_URL}/api/apps/${this.appId}/eject`,
+        () =>
+          new HttpResponse(tarContent, {
+            headers: { "Content-Type": "application/gzip" },
+          }),
+      ),
     );
     return this;
   }
 
   // ─── ERROR RESPONSES ────────────────────────────────────────
 
-  /** Mock any endpoint to return an error */
   mockError(
     method: "get" | "post" | "put" | "delete",
     path: string,
-    error: ErrorResponse
+    error: ErrorResponse,
   ): this {
     const url = path.startsWith("/")
       ? `${BASE_URL}${path}`
@@ -353,93 +348,82 @@ export class Base44APIMock {
       http[method](url, () =>
         HttpResponse.json(error.body ?? { error: "Error" }, {
           status: error.status,
-        })
-      )
+        }),
+      ),
     );
     return this;
   }
 
-  /** Mock entities push to return an error */
   mockEntitiesPushError(error: ErrorResponse): this {
     return this.mockError(
       "put",
       `/api/apps/${this.appId}/entity-schemas`,
-      error
+      error,
     );
   }
 
-  /** Mock functions push to return an error */
   mockFunctionsPushError(error: ErrorResponse): this {
     return this.mockError(
       "put",
       `/api/apps/${this.appId}/backend-functions`,
-      error
+      error,
     );
   }
 
-  /** Mock site deploy to return an error */
   mockSiteDeployError(error: ErrorResponse): this {
     return this.mockError("post", `/api/apps/${this.appId}/deploy-dist`, error);
   }
 
-  /** Mock site URL to return an error */
   mockSiteUrlError(error: ErrorResponse): this {
     return this.mockError(
       "get",
       `/api/apps/platform/${this.appId}/published-url`,
-      error
+      error,
     );
   }
 
-  /** Mock agents push to return an error */
   mockAgentsPushError(error: ErrorResponse): this {
     return this.mockError(
       "put",
       `/api/apps/${this.appId}/agent-configs`,
-      error
+      error,
     );
   }
 
-  /** Mock agents fetch to return an error */
   mockAgentsFetchError(error: ErrorResponse): this {
     return this.mockError(
       "get",
       `/api/apps/${this.appId}/agent-configs`,
-      error
+      error,
     );
   }
 
-  /** Mock token endpoint to return an error (for auth failure testing) */
   mockTokenError(error: ErrorResponse): this {
     return this.mockError("post", "/oauth/token", error);
   }
 
-  /** Mock userinfo endpoint to return an error */
   mockUserInfoError(error: ErrorResponse): this {
     return this.mockError("get", "/oauth/userinfo", error);
   }
 
-  /** Mock connectors list to return an error */
   mockConnectorsListError(error: ErrorResponse): this {
     return this.mockError(
       "get",
       `/api/apps/${this.appId}/external-auth/list`,
-      error
+      error,
     );
   }
 
-  /** Mock connector set to return an error */
   mockConnectorSetError(error: ErrorResponse): this {
     return this.mockError(
       "put",
       `/api/apps/${this.appId}/external-auth/integrations/:type`,
-      error
+      error,
     );
   }
 
   // ─── INTERNAL ──────────────────────────────────────────────
 
-  /** Apply all registered handlers to MSW (called by CLITestkit.run()) */
   apply(): void {
     if (this.handlers.length > 0) {
       mswServer.use(...this.handlers);

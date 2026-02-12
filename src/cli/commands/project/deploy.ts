@@ -16,10 +16,13 @@ import {
 
 interface DeployOptions {
   yes?: boolean;
+  projectRoot?: string;
 }
 
-async function deployAction(options: DeployOptions): Promise<RunCommandResult> {
-  const projectData = await readProjectConfig();
+export async function deployAction(
+  options: DeployOptions,
+): Promise<RunCommandResult> {
+  const projectData = await readProjectConfig(options.projectRoot);
 
   if (!hasResourcesToDeploy(projectData)) {
     return {
@@ -33,17 +36,17 @@ async function deployAction(options: DeployOptions): Promise<RunCommandResult> {
   const summaryLines: string[] = [];
   if (entities.length > 0) {
     summaryLines.push(
-      `  - ${entities.length} ${entities.length === 1 ? "entity" : "entities"}`
+      `  - ${entities.length} ${entities.length === 1 ? "entity" : "entities"}`,
     );
   }
   if (functions.length > 0) {
     summaryLines.push(
-      `  - ${functions.length} ${functions.length === 1 ? "function" : "functions"}`
+      `  - ${functions.length} ${functions.length === 1 ? "function" : "functions"}`,
     );
   }
   if (agents.length > 0) {
     summaryLines.push(
-      `  - ${agents.length} ${agents.length === 1 ? "agent" : "agents"}`
+      `  - ${agents.length} ${agents.length === 1 ? "agent" : "agents"}`,
     );
   }
   if (project.site?.outputDirectory) {
@@ -53,7 +56,7 @@ async function deployAction(options: DeployOptions): Promise<RunCommandResult> {
   // Confirmation prompt
   if (!options.yes) {
     log.warn(
-      `This will update your Base44 app with:\n${summaryLines.join("\n")}`
+      `This will update your Base44 app with:\n${summaryLines.join("\n")}`,
     );
 
     const shouldDeploy = await confirm({
@@ -75,15 +78,15 @@ async function deployAction(options: DeployOptions): Promise<RunCommandResult> {
     {
       successMessage: theme.colors.base44Orange("Deployment completed"),
       errorMessage: "Deployment failed",
-    }
+    },
   );
 
   log.message(
-    `${theme.styles.header("Dashboard")}: ${theme.colors.links(getDashboardUrl())}`
+    `${theme.styles.header("Dashboard")}: ${theme.colors.links(getDashboardUrl())}`,
   );
   if (result.appUrl) {
     log.message(
-      `${theme.styles.header("App URL")}: ${theme.colors.links(result.appUrl)}`
+      `${theme.styles.header("App URL")}: ${theme.colors.links(result.appUrl)}`,
     );
   }
 
@@ -93,14 +96,14 @@ async function deployAction(options: DeployOptions): Promise<RunCommandResult> {
 export function getDeployCommand(context: CLIContext): Command {
   return new Command("deploy")
     .description(
-      "Deploy all project resources (entities, functions, agents, and site)"
+      "Deploy all project resources (entities, functions, agents, and site)",
     )
     .option("-y, --yes", "Skip confirmation prompt")
     .action(async (options: DeployOptions) => {
       await runCommand(
         () => deployAction(options),
         { requireAuth: true },
-        context
+        context,
       );
     });
 }

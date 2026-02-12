@@ -13,6 +13,8 @@ import { getLinkCommand } from "@/cli/commands/project/link.js";
 import { getSiteCommand } from "@/cli/commands/site/index.js";
 import { getTypesCommand } from "@/cli/commands/types/index.js";
 import packageJson from "../../package.json";
+import { getDevCommand } from "./commands/dev.js";
+import { getEjectCommand } from "./commands/project/eject.js";
 import type { CLIContext } from "./types.js";
 
 export function createProgram(context: CLIContext): Command {
@@ -21,7 +23,7 @@ export function createProgram(context: CLIContext): Command {
   program
     .name("base44")
     .description(
-      "Base44 CLI - Unified interface for managing Base44 applications"
+      "Base44 CLI - Unified interface for managing Base44 applications",
     )
     .version(packageJson.version);
 
@@ -39,6 +41,7 @@ export function createProgram(context: CLIContext): Command {
   program.addCommand(getDashboardCommand(context));
   program.addCommand(getDeployCommand(context));
   program.addCommand(getLinkCommand(context));
+  program.addCommand(getEjectCommand(context));
 
   // Register entities commands
   program.addCommand(getEntitiesPushCommand(context));
@@ -57,6 +60,9 @@ export function createProgram(context: CLIContext): Command {
 
   // Register types command
   program.addCommand(getTypesCommand(context), { hidden: true });
+
+  // Register development commands
+  program.addCommand(getDevCommand(context), { hidden: true });
 
   return program;
 }

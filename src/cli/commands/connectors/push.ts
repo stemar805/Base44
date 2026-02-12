@@ -1,5 +1,7 @@
 import { confirm, isCancel, log } from "@clack/prompts";
 import { Command } from "commander";
+import open from "open";
+import pWaitFor, { TimeoutError } from "p-wait-for";
 import type { CLIContext } from "@/cli/types.js";
 import { runCommand, runTask, theme } from "@/cli/utils/index.js";
 import type { RunCommandResult } from "@/cli/utils/runCommand.js";
@@ -7,15 +9,15 @@ import { readProjectConfig } from "@/core/index.js";
 import {
   type ConnectorOAuthStatus,
   type ConnectorSyncResult,
+  getOAuthStatus,
   type IntegrationType,
   type OAuthSyncResult,
   pushConnectors,
-  runOAuthFlow,
 } from "@/core/resources/connector/index.js";
 
 function printSummary(
   results: ConnectorSyncResult[],
-  oauthOutcomes: Map<IntegrationType, ConnectorOAuthStatus>
+  oauthOutcomes: Map<IntegrationType, ConnectorOAuthStatus>,
 ): void {
   const synced: IntegrationType[] = [];
   const added: IntegrationType[] = [];
@@ -60,7 +62,7 @@ function printSummary(
     log.success(`Installed: ${i.type}`);
     if (i.claimUrl) {
       log.info(
-        `  Claim your Stripe account: ${theme.colors.links(i.claimUrl)}`
+        `  Claim your Stripe account: ${theme.colors.links(i.claimUrl)}`,
       );
     }
   }
@@ -83,12 +85,12 @@ async function pushConnectorsAction(): Promise<RunCommandResult> {
 
   if (connectors.length === 0) {
     log.info(
-      "No local connectors found - checking for remote connectors to remove"
+      "No local connectors found - checking for remote connectors to remove",
     );
   } else {
     const connectorNames = connectors.map((c) => c.type).join(", ");
     log.info(
-      `Found ${connectors.length} connectors to push: ${connectorNames}`
+      `Found ${connectors.length} connectors to push: ${connectorNames}`,
     );
   }
 
@@ -96,57 +98,84 @@ async function pushConnectorsAction(): Promise<RunCommandResult> {
     "Pushing connectors to Base44",
     async () => {
       return await pushConnectors(connectors);
-    }
+    },
   );
 
   const oauthOutcomes = new Map<IntegrationType, ConnectorOAuthStatus>();
   const needsOAuth = results.filter(
-    (r): r is OAuthSyncResult => r.action === "needs_oauth"
+    (r): r is OAuthSyncResult => r.action === "needs_oauth",
   );
   let outroMessage = "Connectors pushed to Base44";
 
-  if (needsOAuth.length > 0) {
-    log.info("");
-    log.warn(
-      `${needsOAuth.length} connector(s) require authorization in your browser:`
+  if (needsOAuth.length === 0) {
+    printSummary(results, oauthOutcomes);
+    return { outroMessage };
+  }
+
+  log.warn(
+    `${needsOAuth.length} connector(s) require authorization in your browser:`,
+  );
+  for (const connector of needsOAuth) {
+    log.info(
+      `  '${connector.type}': ${theme.styles.dim(connector.redirectUrl)}`,
     );
-    for (const connector of needsOAuth) {
-      log.info(
-        `  ${connector.type}: ${theme.styles.dim(connector.redirectUrl)}`
-      );
-    }
+  }
 
-    const pending = needsOAuth.map((c) => c.type).join(", ");
+  const pending = needsOAuth.map((c) => c.type).join(", ");
 
-    if (process.env.CI) {
-      outroMessage = `Skipped OAuth in CI. Pending: ${pending}. Run 'base44 connectors push' locally to authorize.`;
+  if (process.env.CI) {
+    outroMessage = `Skipped OAuth in CI. Pending: ${pending}. Run 'base44 connectors push' locally to authorize.`;
+  } else {
+    const shouldAuth = await confirm({
+      message: "Open browser to authorize now?",
+    });
+
+    if (isCancel(shouldAuth) || !shouldAuth) {
+      outroMessage = `Authorization skipped. Pending: ${pending}. Run 'base44 connectors push' again to complete.`;
     } else {
-      const shouldAuth = await confirm({
-        message: "Open browser to authorize now?",
-      });
+      for (const connector of needsOAuth) {
+        try {
+          log.info(`\nOpening browser for '${connector.type}'...`);
+          await open(connector.redirectUrl);
 
-      if (isCancel(shouldAuth) || !shouldAuth) {
-        outroMessage = `Authorization skipped. Pending: ${pending}. Run 'base44 connectors push' again to complete.`;
-      } else {
-        for (const connector of needsOAuth) {
-          log.info(`\nOpening browser for ${connector.type}...`);
+          let finalStatus: ConnectorOAuthStatus = "PENDING";
 
-          const oauthResult = await runTask(
-            `Waiting for ${connector.type} authorization...`,
+          await runTask(
+            `Waiting for '${connector.type}' authorization...`,
             async () => {
-              return await runOAuthFlow({
-                type: connector.type,
-                redirectUrl: connector.redirectUrl,
-                connectionId: connector.connectionId,
-              });
+              await pWaitFor(
+                async () => {
+                  const response = await getOAuthStatus(
+                    connector.type,
+                    connector.connectionId,
+                  );
+                  finalStatus = response.status;
+                  return response.status !== "PENDING";
+                },
+                {
+                  interval: 2000,
+                  timeout: 2 * 60 * 1000,
+                },
+              );
             },
             {
-              successMessage: `${connector.type} authorization complete`,
-              errorMessage: `${connector.type} authorization failed`,
+              successMessage: `'${connector.type}' authorization complete`,
+              errorMessage: `'${connector.type}' authorization failed`,
+            },
+          ).catch((err) => {
+            if (err instanceof TimeoutError) {
+              finalStatus = "PENDING";
+            } else {
+              throw err;
             }
-          );
+          });
 
-          oauthOutcomes.set(connector.type, oauthResult.status);
+          oauthOutcomes.set(connector.type, finalStatus);
+        } catch (err) {
+          log.error(
+            `Failed to authorize '${connector.type}': ${err instanceof Error ? err.message : String(err)}`,
+          );
+          oauthOutcomes.set(connector.type, "FAILED");
         }
       }
     }
@@ -159,7 +188,7 @@ async function pushConnectorsAction(): Promise<RunCommandResult> {
 export function getConnectorsPushCommand(context: CLIContext): Command {
   return new Command("push")
     .description(
-      "Push local connectors to Base44 (syncs scopes and removes unlisted)"
+      "Push local connectors to Base44 (overwrites connectors on Base44)",
     )
     .action(async () => {
       await runCommand(pushConnectorsAction, { requireAuth: true }, context);
