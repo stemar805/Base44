@@ -84,6 +84,20 @@ export interface ConnectorRemoveResponse {
   integration_type: string;
 }
 
+export interface StripeInstallResponse {
+  already_installed: boolean;
+  claim_url: string | null;
+}
+
+export interface StripeStatusResponse {
+  stripe_mode: "sandbox" | "live" | null;
+  sandbox_claim_url?: string | null;
+}
+
+export interface StripeRemoveResponse {
+  success: boolean;
+}
+
 export interface CreateAppResponse {
   id: string;
   name: string;
@@ -251,6 +265,67 @@ export class Base44APIMock {
       )
     );
     return this;
+  }
+
+  // ─── STRIPE ENDPOINTS ─────────────────────────────────────
+
+  /** Mock POST /api/apps/{appId}/payments/stripe/install - Install Stripe */
+  mockStripeInstall(response: StripeInstallResponse): this {
+    this.handlers.push(
+      http.post(
+        `${BASE_URL}/api/apps/${this.appId}/payments/stripe/install`,
+        () => HttpResponse.json(response)
+      )
+    );
+    return this;
+  }
+
+  /** Mock GET /api/apps/{appId}/payments/stripe/status - Stripe status */
+  mockStripeStatus(response: StripeStatusResponse): this {
+    this.handlers.push(
+      http.get(
+        `${BASE_URL}/api/apps/${this.appId}/payments/stripe/status`,
+        () => HttpResponse.json(response)
+      )
+    );
+    return this;
+  }
+
+  /** Mock DELETE /api/apps/{appId}/payments/stripe - Remove Stripe */
+  mockStripeRemove(response: StripeRemoveResponse): this {
+    this.handlers.push(
+      http.delete(`${BASE_URL}/api/apps/${this.appId}/payments/stripe`, () =>
+        HttpResponse.json(response)
+      )
+    );
+    return this;
+  }
+
+  /** Mock Stripe install to return an error */
+  mockStripeInstallError(error: ErrorResponse): this {
+    return this.mockError(
+      "post",
+      `/api/apps/${this.appId}/payments/stripe/install`,
+      error
+    );
+  }
+
+  /** Mock Stripe status to return an error */
+  mockStripeStatusError(error: ErrorResponse): this {
+    return this.mockError(
+      "get",
+      `/api/apps/${this.appId}/payments/stripe/status`,
+      error
+    );
+  }
+
+  /** Mock Stripe remove to return an error */
+  mockStripeRemoveError(error: ErrorResponse): this {
+    return this.mockError(
+      "delete",
+      `/api/apps/${this.appId}/payments/stripe`,
+      error
+    );
   }
 
   // ─── GENERAL ENDPOINTS ─────────────────────────────────────

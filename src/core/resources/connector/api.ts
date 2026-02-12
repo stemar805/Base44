@@ -2,17 +2,23 @@ import type { KyResponse } from "ky";
 import { getAppClient } from "@/core/clients/index.js";
 import { ApiError, SchemaValidationError } from "@/core/errors.js";
 import type {
+  InstallStripeResponse,
   IntegrationType,
   ListConnectorsResponse,
   OAuthStatusResponse,
   RemoveConnectorResponse,
+  RemoveStripeResponse,
   SetConnectorResponse,
+  StripeStatusResponse,
 } from "./schema.js";
 import {
+  InstallStripeResponseSchema,
   ListConnectorsResponseSchema,
   OAuthStatusResponseSchema,
   RemoveConnectorResponseSchema,
+  RemoveStripeResponseSchema,
   SetConnectorResponseSchema,
+  StripeStatusResponseSchema,
 } from "./schema.js";
 
 /**
@@ -118,6 +124,89 @@ export async function removeConnector(
   }
 
   const result = RemoveConnectorResponseSchema.safeParse(await response.json());
+
+  if (!result.success) {
+    throw new SchemaValidationError(
+      "Invalid response from server",
+      result.error
+    );
+  }
+
+  return result.data;
+}
+
+// ─── STRIPE-SPECIFIC ENDPOINTS ───────────────────────────────
+
+/**
+ * Install Stripe integration by provisioning a sandbox.
+ * POST /api/apps/{app_id}/payments/stripe/install
+ */
+export async function installStripe(): Promise<InstallStripeResponse> {
+  const appClient = getAppClient();
+
+  let response: KyResponse;
+  try {
+    response = await appClient.post("payments/stripe/install");
+  } catch (error) {
+    throw await ApiError.fromHttpError(error, "installing Stripe");
+  }
+
+  const result = InstallStripeResponseSchema.safeParse(await response.json());
+
+  if (!result.success) {
+    throw new SchemaValidationError(
+      "Invalid response from server",
+      result.error
+    );
+  }
+
+  return result.data;
+}
+
+/**
+ * Get Stripe integration status.
+ * GET /api/apps/{app_id}/payments/stripe/status
+ */
+export async function getStripeStatus(): Promise<StripeStatusResponse> {
+  const appClient = getAppClient();
+
+  let response: KyResponse;
+  try {
+    response = await appClient.get("payments/stripe/status");
+  } catch (error) {
+    throw await ApiError.fromHttpError(
+      error,
+      "checking Stripe integration status"
+    );
+  }
+
+  const result = StripeStatusResponseSchema.safeParse(await response.json());
+
+  if (!result.success) {
+    throw new SchemaValidationError(
+      "Invalid response from server",
+      result.error
+    );
+  }
+
+  return result.data;
+}
+
+/**
+ * Remove Stripe integration.
+ * DELETE /api/apps/{app_id}/payments/stripe
+ */
+export async function removeStripe(): Promise<RemoveStripeResponse> {
+  const appClient = getAppClient();
+
+  let response: KyResponse;
+  try {
+    response = await appClient.delete("payments/stripe");
+  } catch (error) {
+    throw await ApiError.fromHttpError(error, "removing Stripe integration");
+  }
+
+  const result = RemoveStripeResponseSchema.safeParse(await response.json());
 
   if (!result.success) {
     throw new SchemaValidationError(

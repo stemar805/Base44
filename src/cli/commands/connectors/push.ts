@@ -8,18 +8,10 @@ import {
   type ConnectorOAuthStatus,
   type ConnectorSyncResult,
   type IntegrationType,
+  type OAuthSyncResult,
   pushConnectors,
   runOAuthFlow,
 } from "@/core/resources/connector/index.js";
-
-type PendingOAuthResult = ConnectorSyncResult & {
-  redirectUrl: string;
-  connectionId: string;
-};
-
-function isPendingOAuth(r: ConnectorSyncResult): r is PendingOAuthResult {
-  return r.action === "needs_oauth" && !!r.redirectUrl && !!r.connectionId;
-}
 
 function printSummary(
   results: ConnectorSyncResult[],
@@ -27,27 +19,36 @@ function printSummary(
 ): void {
   const synced: IntegrationType[] = [];
   const added: IntegrationType[] = [];
+  const installed: { type: IntegrationType; claimUrl?: string }[] = [];
   const removed: IntegrationType[] = [];
-  const failed: { type: IntegrationType; error?: string }[] = [];
+  const failed: { type: IntegrationType; error: string }[] = [];
 
   for (const r of results) {
-    const oauthStatus = oauthOutcomes.get(r.type);
-
-    if (r.action === "synced") {
-      synced.push(r.type);
-    } else if (r.action === "removed") {
-      removed.push(r.type);
-    } else if (r.action === "error") {
-      failed.push({ type: r.type, error: r.error });
-    } else if (r.action === "needs_oauth") {
-      if (oauthStatus === "ACTIVE") {
-        added.push(r.type);
-      } else if (oauthStatus === "PENDING") {
-        failed.push({ type: r.type, error: "authorization timed out" });
-      } else if (oauthStatus === "FAILED") {
-        failed.push({ type: r.type, error: "authorization failed" });
-      } else {
-        failed.push({ type: r.type, error: "needs authorization" });
+    switch (r.action) {
+      case "installed":
+        installed.push({ type: r.type, claimUrl: r.claimUrl });
+        break;
+      case "synced":
+        synced.push(r.type);
+        break;
+      case "removed":
+        removed.push(r.type);
+        break;
+      case "error":
+        failed.push({ type: r.type, error: r.error });
+        break;
+      case "needs_oauth": {
+        const oauthStatus = oauthOutcomes.get(r.type);
+        if (oauthStatus === "ACTIVE") {
+          added.push(r.type);
+        } else if (oauthStatus === "PENDING") {
+          failed.push({ type: r.type, error: "authorization timed out" });
+        } else if (oauthStatus === "FAILED") {
+          failed.push({ type: r.type, error: "authorization failed" });
+        } else {
+          failed.push({ type: r.type, error: "needs authorization" });
+        }
+        break;
       }
     }
   }
@@ -55,6 +56,14 @@ function printSummary(
   log.info("");
   log.info(theme.styles.bold("Summary:"));
 
+  for (const i of installed) {
+    log.success(`Installed: ${i.type}`);
+    if (i.claimUrl) {
+      log.info(
+        `  Claim your Stripe account: ${theme.colors.links(i.claimUrl)}`
+      );
+    }
+  }
   if (synced.length > 0) {
     log.success(`Synced: ${synced.join(", ")}`);
   }
@@ -65,7 +74,7 @@ function printSummary(
     log.info(theme.styles.dim(`Removed: ${removed.join(", ")}`));
   }
   for (const r of failed) {
-    log.error(`Failed: ${r.type}${r.error ? ` - ${r.error}` : ""}`);
+    log.error(`Failed: ${r.type} - ${r.error}`);
   }
 }
 
@@ -91,7 +100,9 @@ async function pushConnectorsAction(): Promise<RunCommandResult> {
   );
 
   const oauthOutcomes = new Map<IntegrationType, ConnectorOAuthStatus>();
-  const needsOAuth = results.filter(isPendingOAuth);
+  const needsOAuth = results.filter(
+    (r): r is OAuthSyncResult => r.action === "needs_oauth"
+  );
   let outroMessage = "Connectors pushed to Base44";
 
   if (needsOAuth.length > 0) {
