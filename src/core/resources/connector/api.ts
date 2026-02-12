@@ -138,7 +138,9 @@ export async function installStripe(): Promise<InstallStripeResponse> {
 
   let response: KyResponse;
   try {
-    response = await appClient.post("payments/stripe/install");
+    response = await appClient.post("payments/stripe/install", {
+      timeout: 60_000,
+    });
   } catch (error) {
     throw await ApiError.fromHttpError(error, "installing Stripe");
   }
