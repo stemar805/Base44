@@ -126,7 +126,11 @@ async function syncStripeConnector(
   }
 
   if (alreadySynced) {
-    return stripeSynced();
+    const hasUnclaimedSandbox =
+      remoteStatus.stripe_mode === "sandbox" && remoteStatus.sandbox_claim_url;
+    return hasUnclaimedSandbox
+      ? stripeInstalled(remoteStatus.sandbox_claim_url!)
+      : stripeSynced();
   }
 
   if (needsRemoval) {
