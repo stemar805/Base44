@@ -5,6 +5,7 @@ import pWaitFor, { TimeoutError } from "p-wait-for";
 import type { CLIContext } from "@/cli/types.js";
 import { runCommand, runTask, theme } from "@/cli/utils/index.js";
 import type { RunCommandResult } from "@/cli/utils/runCommand.js";
+import { getConnectorsUrl } from "@/cli/utils/urls.js";
 import { readProjectConfig } from "@/core/index.js";
 import {
   type ConnectorOAuthStatus,
@@ -65,6 +66,9 @@ function printSummary(
         `  Claim your Stripe account: ${theme.colors.links(i.claimUrl)}`,
       );
     }
+    log.info(
+      `  Connectors dashboard: ${theme.colors.links(getConnectorsUrl())}`,
+    );
   }
   if (synced.length > 0) {
     log.success(`Synced: ${synced.join(", ")}`);
