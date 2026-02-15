@@ -162,7 +162,9 @@ export async function getStripeStatus(): Promise<StripeStatusResponse> {
 
   let response: KyResponse;
   try {
-    response = await appClient.get("payments/stripe/status");
+    response = await appClient.get("payments/stripe/status", {
+      timeout: 60_000,
+    });
   } catch (error) {
     throw await ApiError.fromHttpError(
       error,

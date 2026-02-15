@@ -10,6 +10,7 @@ import type {
   ConnectorResource,
   IntegrationType,
   SetConnectorResponse,
+  StripeStatusResponse,
 } from "./schema.js";
 import { STRIPE_CONNECTOR_TYPE } from "./schema.js";
 
@@ -25,7 +26,7 @@ export type OAuthSyncResult = {
   connectionId: string;
 };
 
-export type StripeSyncResult = {
+type StripeSyncResult = {
   type: "stripe";
   action: "installed";
   claimUrl?: string;
@@ -129,7 +130,7 @@ async function syncStripeConnector(
     const hasUnclaimedSandbox =
       remoteStatus.stripe_mode === "sandbox" && remoteStatus.sandbox_claim_url;
     return hasUnclaimedSandbox
-      ? stripeInstalled(remoteStatus.sandbox_claim_url!)
+      ? stripeInstalled(remoteStatus.sandbox_claim_url ?? undefined)
       : stripeSynced();
   }
 
@@ -141,7 +142,7 @@ async function syncStripeConnector(
 }
 
 async function fetchStripeRemoteStatus(): Promise<
-  { stripe_mode: string | null; sandbox_claim_url?: string | null } | "error"
+  StripeStatusResponse | "error"
 > {
   try {
     const status = await getStripeStatus();
@@ -155,9 +156,7 @@ async function fetchStripeRemoteStatus(): Promise<
 async function handleStripeInstall(): Promise<ConnectorSyncResult> {
   try {
     const result = await installStripe();
-    return result.already_installed
-      ? stripeSynced()
-      : stripeInstalled(result.claim_url ?? undefined);
+    return stripeInstalled(result.claim_url ?? undefined);
   } catch (err) {
     return stripeError(err instanceof Error ? err.message : String(err));
   }
