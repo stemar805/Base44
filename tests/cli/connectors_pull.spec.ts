@@ -7,6 +7,7 @@ describe("connectors pull command", () => {
   it("syncs when remote has no connectors", async () => {
     await t.givenLoggedInWithProject(fixture("basic"));
     t.api.mockConnectorsList({ integrations: [] });
+    t.api.mockStripeStatus({ stripe_mode: null });
 
     const result = await t.run("connectors", "pull");
 
@@ -40,6 +41,7 @@ describe("connectors pull command", () => {
         },
       ],
     });
+    t.api.mockStripeStatus({ stripe_mode: null });
 
     const result = await t.run("connectors", "pull");
 

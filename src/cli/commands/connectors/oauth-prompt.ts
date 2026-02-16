@@ -19,8 +19,7 @@ export function filterPendingOAuth(
   results: ConnectorSyncResult[],
 ): OAuthSyncResult[] {
   return results.filter(
-    (r): r is OAuthSyncResult =>
-      r.action === "needs_oauth" && !!r.connectionId,
+    (r): r is OAuthSyncResult => r.action === "needs_oauth" && !!r.connectionId,
   );
 }
 
