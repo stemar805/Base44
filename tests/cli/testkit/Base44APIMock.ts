@@ -117,6 +117,23 @@ interface ErrorResponse {
 
 // ─── MOCK CLASS ──────────────────────────────────────────────
 
+/**
+ * Typed API mock for Base44 endpoints.
+ *
+ * Method naming convention:
+ * - `mock<Resource>()` - Mock successful response
+ * - `mock<Resource>Error()` - Mock error response
+ *
+ * @example
+ * ```typescript
+ * // Success responses
+ * api.mockEntitiesPush({ created: ["User"], updated: [], deleted: [] });
+ * api.mockAgentsFetch({ items: [{ name: "support" }], total: 1 });
+ *
+ * // Error responses
+ * api.mockEntitiesPushError({ status: 500, body: { error: "Server error" } });
+ * ```
+ */
 export class Base44APIMock {
   private handlers: RequestHandler[] = [];
 
@@ -124,6 +141,7 @@ export class Base44APIMock {
 
   // ─── AUTH ENDPOINTS ────────────────────────────────────────
 
+  /** Mock POST /oauth/device/code - Start device authorization flow */
   mockDeviceCode(response: DeviceCodeResponse): this {
     this.handlers.push(
       http.post(`${BASE_URL}/oauth/device/code`, () =>
@@ -133,6 +151,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock POST /oauth/token - Exchange code for tokens or refresh */
   mockToken(response: TokenResponse): this {
     this.handlers.push(
       http.post(`${BASE_URL}/oauth/token`, () => HttpResponse.json(response)),
@@ -140,6 +159,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock GET /oauth/userinfo - Get authenticated user info */
   mockUserInfo(response: UserInfoResponse): this {
     this.handlers.push(
       http.get(`${BASE_URL}/oauth/userinfo`, () => HttpResponse.json(response)),
@@ -149,6 +169,7 @@ export class Base44APIMock {
 
   // ─── APP-SCOPED ENDPOINTS ──────────────────────────────────
 
+  /** Mock PUT /api/apps/{appId}/entity-schemas - Push entities */
   mockEntitiesPush(response: EntitiesPushResponse): this {
     this.handlers.push(
       http.put(`${BASE_URL}/api/apps/${this.appId}/entity-schemas`, () =>
@@ -158,6 +179,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock PUT /api/apps/{appId}/backend-functions - Push functions */
   mockFunctionsPush(response: FunctionsPushResponse): this {
     this.handlers.push(
       http.put(`${BASE_URL}/api/apps/${this.appId}/backend-functions`, () =>
@@ -167,6 +189,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock POST /api/apps/{appId}/deploy-dist - Deploy site */
   mockSiteDeploy(response: SiteDeployResponse): this {
     this.handlers.push(
       http.post(`${BASE_URL}/api/apps/${this.appId}/deploy-dist`, () =>
@@ -176,6 +199,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock GET /api/apps/platform/{appId}/published-url - Get site URL */
   mockSiteUrl(response: SiteUrlResponse): this {
     this.handlers.push(
       http.get(
@@ -186,6 +210,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock PUT /api/apps/{appId}/agent-configs - Push agents */
   mockAgentsPush(response: AgentsPushResponse): this {
     this.handlers.push(
       http.put(`${BASE_URL}/api/apps/${this.appId}/agent-configs`, () =>
@@ -195,6 +220,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock GET /api/apps/{appId}/agent-configs - Fetch agents */
   mockAgentsFetch(response: AgentsFetchResponse): this {
     this.handlers.push(
       http.get(`${BASE_URL}/api/apps/${this.appId}/agent-configs`, () =>
@@ -206,6 +232,7 @@ export class Base44APIMock {
 
   // ─── CONNECTOR ENDPOINTS ──────────────────────────────────
 
+  /** Mock GET /api/apps/{appId}/external-auth/list - List connectors */
   mockConnectorsList(response: ConnectorsListResponse): this {
     this.handlers.push(
       http.get(`${BASE_URL}/api/apps/${this.appId}/external-auth/list`, () =>
@@ -215,6 +242,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock PUT /api/apps/{appId}/external-auth/integrations/{type} - Set connector */
   mockConnectorSet(response: ConnectorSetResponse): this {
     this.handlers.push(
       http.put(
@@ -231,6 +259,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock GET /api/apps/{appId}/external-auth/status - Get OAuth status */
   mockConnectorOAuthStatus(response: ConnectorOAuthStatusResponse): this {
     this.handlers.push(
       http.get(`${BASE_URL}/api/apps/${this.appId}/external-auth/status`, () =>
@@ -240,6 +269,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock DELETE /api/apps/{appId}/external-auth/integrations/{type}/remove */
   mockConnectorRemove(response: ConnectorRemoveResponse): this {
     this.handlers.push(
       http.delete(
@@ -307,6 +337,7 @@ export class Base44APIMock {
 
   // ─── GENERAL ENDPOINTS ─────────────────────────────────────
 
+  /** Mock POST /api/apps - Create new app */
   mockCreateApp(response: CreateAppResponse): this {
     this.handlers.push(
       http.post(`${BASE_URL}/api/apps`, () => HttpResponse.json(response)),
@@ -314,6 +345,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock GET /api/apps - List projects */
   mockListProjects(response: ListProjectsResponse[]): this {
     this.handlers.push(
       http.get(`${BASE_URL}/api/apps`, () => HttpResponse.json(response)),
@@ -321,6 +353,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock GET /api/apps/{appId}/eject - Download project as tar */
   mockProjectEject(tarContent: Uint8Array = new Uint8Array()): this {
     this.handlers.push(
       http.get(
@@ -336,6 +369,7 @@ export class Base44APIMock {
 
   // ─── ERROR RESPONSES ────────────────────────────────────────
 
+  /** Mock any endpoint to return an error */
   mockError(
     method: "get" | "post" | "put" | "delete",
     path: string,
@@ -354,6 +388,7 @@ export class Base44APIMock {
     return this;
   }
 
+  /** Mock entities push to return an error */
   mockEntitiesPushError(error: ErrorResponse): this {
     return this.mockError(
       "put",
@@ -362,6 +397,7 @@ export class Base44APIMock {
     );
   }
 
+  /** Mock functions push to return an error */
   mockFunctionsPushError(error: ErrorResponse): this {
     return this.mockError(
       "put",
@@ -370,10 +406,12 @@ export class Base44APIMock {
     );
   }
 
+  /** Mock site deploy to return an error */
   mockSiteDeployError(error: ErrorResponse): this {
     return this.mockError("post", `/api/apps/${this.appId}/deploy-dist`, error);
   }
 
+  /** Mock site URL to return an error */
   mockSiteUrlError(error: ErrorResponse): this {
     return this.mockError(
       "get",
@@ -382,6 +420,7 @@ export class Base44APIMock {
     );
   }
 
+  /** Mock agents push to return an error */
   mockAgentsPushError(error: ErrorResponse): this {
     return this.mockError(
       "put",
@@ -390,6 +429,7 @@ export class Base44APIMock {
     );
   }
 
+  /** Mock agents fetch to return an error */
   mockAgentsFetchError(error: ErrorResponse): this {
     return this.mockError(
       "get",
@@ -398,14 +438,17 @@ export class Base44APIMock {
     );
   }
 
+  /** Mock token endpoint to return an error (for auth failure testing) */
   mockTokenError(error: ErrorResponse): this {
     return this.mockError("post", "/oauth/token", error);
   }
 
+  /** Mock userinfo endpoint to return an error */
   mockUserInfoError(error: ErrorResponse): this {
     return this.mockError("get", "/oauth/userinfo", error);
   }
 
+  /** Mock connectors list to return an error */
   mockConnectorsListError(error: ErrorResponse): this {
     return this.mockError(
       "get",
@@ -414,6 +457,7 @@ export class Base44APIMock {
     );
   }
 
+  /** Mock connector set to return an error */
   mockConnectorSetError(error: ErrorResponse): this {
     return this.mockError(
       "put",
@@ -424,6 +468,7 @@ export class Base44APIMock {
 
   // ─── INTERNAL ──────────────────────────────────────────────
 
+  /** Apply all registered handlers to MSW (called by CLITestkit.run()) */
   apply(): void {
     if (this.handlers.length > 0) {
       mswServer.use(...this.handlers);
