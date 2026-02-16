@@ -23,7 +23,7 @@ function printSummary(
 ): void {
   const synced: IntegrationType[] = [];
   const added: IntegrationType[] = [];
-  const provisioned: StripeSyncResult[] = [];
+  let provisioned: StripeSyncResult | undefined;
   const removed: IntegrationType[] = [];
   const skipped: IntegrationType[] = [];
   const failed: { type: IntegrationType; error: string }[] = [];
@@ -31,7 +31,7 @@ function printSummary(
   for (const r of results) {
     switch (r.action) {
       case "provisioned":
-        provisioned.push(r);
+        provisioned = r;
         break;
       case "synced":
         synced.push(r.type);
@@ -62,11 +62,11 @@ function printSummary(
 
   log.info(theme.styles.bold("Summary:"));
 
-  for (const i of provisioned) {
-    log.success(`Provisioned: ${i.type}`);
-    if (i.claimUrl) {
+  if (provisioned) {
+    log.success("Provisioned: Stripe");
+    if (provisioned.claimUrl) {
       log.info(
-        `  Claim your Stripe account: ${theme.colors.links(i.claimUrl)}`,
+        `  Claim your Stripe account: ${theme.colors.links(provisioned.claimUrl)}`,
       );
     }
     log.info(
