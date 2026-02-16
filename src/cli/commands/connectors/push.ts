@@ -9,6 +9,7 @@ import {
   type ConnectorSyncResult,
   type IntegrationType,
   pushConnectors,
+  type StripeSyncResult,
 } from "@/core/resources/connector/index.js";
 import {
   filterPendingOAuth,
@@ -22,15 +23,15 @@ function printSummary(
 ): void {
   const synced: IntegrationType[] = [];
   const added: IntegrationType[] = [];
-  const installed: { type: IntegrationType; claimUrl?: string }[] = [];
+  const provisioned: StripeSyncResult[] = [];
   const removed: IntegrationType[] = [];
   const skipped: IntegrationType[] = [];
   const failed: { type: IntegrationType; error: string }[] = [];
 
   for (const r of results) {
     switch (r.action) {
-      case "installed":
-        installed.push({ type: r.type, claimUrl: r.claimUrl });
+      case "provisioned":
+        provisioned.push(r);
         break;
       case "synced":
         synced.push(r.type);
@@ -61,8 +62,8 @@ function printSummary(
 
   log.info(theme.styles.bold("Summary:"));
 
-  for (const i of installed) {
-    log.success(`Installed: ${i.type}`);
+  for (const i of provisioned) {
+    log.success(`Provisioned: ${i.type} (${i.mode})`);
     if (i.claimUrl) {
       log.info(
         `  Claim your Stripe account: ${theme.colors.links(i.claimUrl)}`,

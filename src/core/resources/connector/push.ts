@@ -26,9 +26,10 @@ export type OAuthSyncResult = {
   connectionId: string;
 };
 
-type StripeSyncResult = {
+export type StripeSyncResult = {
   type: "stripe";
-  action: "installed";
+  action: "provisioned";
+  mode: "sandbox" | "live";
   claimUrl?: string;
 };
 
@@ -127,10 +128,11 @@ async function syncStripeConnector(
   }
 
   if (alreadySynced) {
+    const mode = remoteStatus.stripe_mode as "sandbox" | "live";
     const hasUnclaimedSandbox =
-      remoteStatus.stripe_mode === "sandbox" && remoteStatus.sandbox_claim_url;
+      mode === "sandbox" && remoteStatus.sandbox_claim_url;
     return hasUnclaimedSandbox
-      ? stripeInstalled(remoteStatus.sandbox_claim_url ?? undefined)
+      ? stripeProvisioned(mode, remoteStatus.sandbox_claim_url ?? undefined)
       : stripeSynced();
   }
 
@@ -156,7 +158,10 @@ async function fetchStripeRemoteStatus(): Promise<
 async function handleStripeInstall(): Promise<ConnectorSyncResult> {
   try {
     const result = await installStripe();
-    return stripeInstalled(result.claim_url ?? undefined);
+    const status = await fetchStripeRemoteStatus();
+    const mode: StripeSyncResult["mode"] =
+      status !== "error" && status.stripe_mode ? status.stripe_mode : "sandbox";
+    return stripeProvisioned(mode, result.claim_url ?? undefined);
   } catch (err) {
     return stripeError(err instanceof Error ? err.message : String(err));
   }
@@ -175,8 +180,11 @@ function stripeSynced(): SharedSyncResult {
   return { type: STRIPE_CONNECTOR_TYPE, action: "synced" };
 }
 
-function stripeInstalled(claimUrl?: string): StripeSyncResult {
-  return { type: STRIPE_CONNECTOR_TYPE, action: "installed", claimUrl };
+function stripeProvisioned(
+  mode: StripeSyncResult["mode"],
+  claimUrl?: string,
+): StripeSyncResult {
+  return { type: STRIPE_CONNECTOR_TYPE, action: "provisioned", mode, claimUrl };
 }
 
 function stripeRemoved(): SharedSyncResult {

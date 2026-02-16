@@ -4,11 +4,34 @@ import { Command } from "commander";
 import type { CLIContext } from "@/cli/types.js";
 import { readProjectConfig } from "@/core/index.js";
 import {
+  getStripeStatus,
   listConnectors,
+  STRIPE_CONNECTOR_TYPE,
   writeConnectors,
 } from "@/core/resources/connector/index.js";
 import { runCommand, runTask } from "../../utils/index.js";
 import type { RunCommandResult } from "../../utils/runCommand.js";
+
+async function fetchRemoteConnectors(): Promise<
+  { integrationType: string; scopes: string[] }[]
+> {
+  const [oauthResponse, stripeStatus] = await Promise.all([
+    listConnectors(),
+    getStripeStatus(),
+  ]);
+
+  const connectors = oauthResponse.integrations.map((i) => ({
+    integrationType: i.integrationType,
+    scopes: i.scopes,
+  }));
+
+  const isStripeInstalled = stripeStatus?.stripe_mode !== null;
+  if (isStripeInstalled) {
+    connectors.push({ integrationType: STRIPE_CONNECTOR_TYPE, scopes: [] });
+  }
+
+  return connectors;
+}
 
 async function pullConnectorsAction(): Promise<RunCommandResult> {
   const { project } = await readProjectConfig();
@@ -19,7 +42,7 @@ async function pullConnectorsAction(): Promise<RunCommandResult> {
   const remoteConnectors = await runTask(
     "Fetching connectors from Base44",
     async () => {
-      return await listConnectors();
+      return await fetchRemoteConnectors();
     },
     {
       successMessage: "Connectors fetched successfully",
@@ -30,10 +53,7 @@ async function pullConnectorsAction(): Promise<RunCommandResult> {
   const { written, deleted } = await runTask(
     "Syncing connector files",
     async () => {
-      return await writeConnectors(
-        connectorsDir,
-        remoteConnectors.integrations,
-      );
+      return await writeConnectors(connectorsDir, remoteConnectors);
     },
     {
       successMessage: "Connector files synced successfully",
@@ -52,7 +72,7 @@ async function pullConnectorsAction(): Promise<RunCommandResult> {
   }
 
   return {
-    outroMessage: `Pulled ${remoteConnectors.integrations.length} connectors to ${connectorsDir}`,
+    outroMessage: `Pulled ${remoteConnectors.length} connectors to ${connectorsDir}`,
   };
 }
 
