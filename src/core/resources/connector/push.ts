@@ -69,6 +69,7 @@ async function syncOAuthConnectors(
   const upstream = await listConnectors();
   const localTypes = new Set(connectors.map((c) => c.type));
 
+  // 1. Sync local connectors to remote
   for (const connector of connectors) {
     try {
       const response = await setConnector(
@@ -85,6 +86,7 @@ async function syncOAuthConnectors(
     }
   }
 
+  // 2. Remove remote connectors that are not in the local project
   for (const upstreamConnector of upstream.integrations) {
     if (!localTypes.has(upstreamConnector.integrationType)) {
       try {
