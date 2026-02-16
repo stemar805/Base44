@@ -4,34 +4,11 @@ import { Command } from "commander";
 import type { CLIContext } from "@/cli/types.js";
 import { readProjectConfig } from "@/core/index.js";
 import {
-  getStripeStatus,
-  listConnectors,
-  STRIPE_CONNECTOR_TYPE,
+  pullAllConnectors,
   writeConnectors,
 } from "@/core/resources/connector/index.js";
 import { runCommand, runTask } from "../../utils/index.js";
 import type { RunCommandResult } from "../../utils/runCommand.js";
-
-async function fetchRemoteConnectors(): Promise<
-  { integrationType: string; scopes: string[] }[]
-> {
-  const [oauthResponse, stripeStatus] = await Promise.all([
-    listConnectors(),
-    getStripeStatus(),
-  ]);
-
-  const connectors = oauthResponse.integrations.map((i) => ({
-    integrationType: i.integrationType,
-    scopes: i.scopes,
-  }));
-
-  const isStripeInstalled = stripeStatus?.stripe_mode !== null;
-  if (isStripeInstalled) {
-    connectors.push({ integrationType: STRIPE_CONNECTOR_TYPE, scopes: [] });
-  }
-
-  return connectors;
-}
 
 async function pullConnectorsAction(): Promise<RunCommandResult> {
   const { project } = await readProjectConfig();
@@ -42,7 +19,7 @@ async function pullConnectorsAction(): Promise<RunCommandResult> {
   const remoteConnectors = await runTask(
     "Fetching connectors from Base44",
     async () => {
-      return await fetchRemoteConnectors();
+      return await pullAllConnectors();
     },
     {
       successMessage: "Connectors fetched successfully",

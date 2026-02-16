@@ -70,11 +70,11 @@ describe("writeConnectors", () => {
     try {
       const remoteConnectors = [
         {
-          integrationType: "gmail",
+          type: "gmail",
           scopes: ["https://mail.google.com/"],
         },
         {
-          integrationType: "slack",
+          type: "slack",
           scopes: ["chat:write", "channels:read"],
         },
       ];
@@ -106,11 +106,11 @@ describe("writeConnectors", () => {
     try {
       const initialConnectors = [
         {
-          integrationType: "gmail",
+          type: "gmail",
           scopes: ["https://mail.google.com/"],
         },
         {
-          integrationType: "slack",
+          type: "slack",
           scopes: ["chat:write"],
         },
       ];
@@ -118,7 +118,7 @@ describe("writeConnectors", () => {
 
       const { written, deleted } = await writeConnectors(tmpDir, [
         {
-          integrationType: "gmail",
+          type: "gmail",
           scopes: ["https://mail.google.com/"],
         },
       ]);
@@ -140,7 +140,7 @@ describe("writeConnectors", () => {
     try {
       const initialConnectors = [
         {
-          integrationType: "gmail",
+          type: "gmail",
           scopes: ["https://mail.google.com/"],
         },
       ];
@@ -169,7 +169,7 @@ describe("writeConnectors", () => {
 
       const remoteConnectors = [
         {
-          integrationType: "slack",
+          type: "slack",
           scopes: ["chat:write", "channels:read"],
         },
       ];
@@ -209,7 +209,7 @@ describe("writeConnectors", () => {
 
       const remoteConnectors = [
         {
-          integrationType: "gmail",
+          type: "gmail",
           scopes: ["https://mail.google.com/"],
         },
       ];
@@ -238,7 +238,7 @@ describe("writeConnectors", () => {
 
       const remoteConnectors = [
         {
-          integrationType: "slack",
+          type: "slack",
           scopes: ["chat:write"],
         },
       ];
@@ -265,7 +265,7 @@ describe("writeConnectors", () => {
     try {
       const remoteConnectors = [
         {
-          integrationType: "notion",
+          type: "notion",
           scopes: [] as string[],
         },
       ];
