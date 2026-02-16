@@ -154,7 +154,7 @@ async function handleOAuthConnectors(
 }
 
 function printStripeResult(r: StripeSyncResult): void {
-  log.success(`Provisioned: Stripe (${r.mode})`);
+  log.success(`Provisioned: Stripe`);
   if (r.claimUrl) {
     log.info(`  Claim your Stripe account: ${theme.colors.links(r.claimUrl)}`);
   }

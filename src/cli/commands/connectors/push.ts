@@ -63,7 +63,7 @@ function printSummary(
   log.info(theme.styles.bold("Summary:"));
 
   for (const i of provisioned) {
-    log.success(`Provisioned: ${i.type} (${i.mode})`);
+    log.success(`Provisioned: ${i.type}`);
     if (i.claimUrl) {
       log.info(
         `  Claim your Stripe account: ${theme.colors.links(i.claimUrl)}`,
