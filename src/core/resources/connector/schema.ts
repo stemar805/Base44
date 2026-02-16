@@ -71,6 +71,12 @@ const TikTokConnectorSchema = z.object({
   scopes: z.array(z.string()).default([]),
 });
 
+// Scopes: https://cloud.google.com/bigquery/docs/authorization
+const GoogleBigQueryConnectorSchema = z.object({
+  type: z.literal("googlebigquery"),
+  scopes: z.array(z.string()).default([]),
+});
+
 const StripeConnectorSchema = z.object({
   type: z.literal("stripe"),
   scopes: z.array(z.string()).default([]),
@@ -93,6 +99,7 @@ export const ConnectorResourceSchema = z.union([
   GoogleSheetsConnectorSchema,
   GoogleDocsConnectorSchema,
   GoogleSlidesConnectorSchema,
+  GoogleBigQueryConnectorSchema,
   SlackConnectorSchema,
   NotionConnectorSchema,
   SalesforceConnectorSchema,
@@ -112,6 +119,7 @@ const KnownIntegrationTypes = [
   "googlesheets",
   "googledocs",
   "googleslides",
+  "googlebigquery",
   "slack",
   "notion",
   "salesforce",
