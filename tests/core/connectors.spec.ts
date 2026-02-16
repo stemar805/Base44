@@ -597,9 +597,7 @@ describe("pushConnectors", () => {
 
   describe("stripe", () => {
     it("installs Stripe when local exists and remote is not installed", async () => {
-      const local: ConnectorResource[] = [
-        { type: "stripe", scopes: [] },
-      ];
+      const local: ConnectorResource[] = [{ type: "stripe", scopes: [] }];
       mockInstallStripe.mockResolvedValue({
         already_installed: false,
         claim_url: null,
@@ -614,9 +612,7 @@ describe("pushConnectors", () => {
     });
 
     it("returns provisioned with claimUrl when Stripe install provides one", async () => {
-      const local: ConnectorResource[] = [
-        { type: "stripe", scopes: [] },
-      ];
+      const local: ConnectorResource[] = [{ type: "stripe", scopes: [] }];
       mockInstallStripe.mockResolvedValue({
         already_installed: false,
         claim_url: "https://connect.stripe.com/setup/claim/xxx",
@@ -634,9 +630,7 @@ describe("pushConnectors", () => {
     });
 
     it("returns synced when local Stripe exists and remote is already installed", async () => {
-      const local: ConnectorResource[] = [
-        { type: "stripe", scopes: [] },
-      ];
+      const local: ConnectorResource[] = [{ type: "stripe", scopes: [] }];
       mockGetStripeStatus.mockResolvedValue({
         stripe_mode: "sandbox",
         sandbox_claim_url: null,
@@ -645,9 +639,7 @@ describe("pushConnectors", () => {
       const result = await pushConnectors(local);
 
       expect(mockInstallStripe).not.toHaveBeenCalled();
-      expect(result.results).toEqual([
-        { type: "stripe", action: "synced" },
-      ]);
+      expect(result.results).toEqual([{ type: "stripe", action: "synced" }]);
     });
 
     it("removes Stripe when no local Stripe but remote is installed", async () => {
@@ -660,15 +652,11 @@ describe("pushConnectors", () => {
       const result = await pushConnectors([]);
 
       expect(mockRemoveStripe).toHaveBeenCalledOnce();
-      expect(result.results).toEqual([
-        { type: "stripe", action: "removed" },
-      ]);
+      expect(result.results).toEqual([{ type: "stripe", action: "removed" }]);
     });
 
     it("returns error when Stripe install fails", async () => {
-      const local: ConnectorResource[] = [
-        { type: "stripe", scopes: [] },
-      ];
+      const local: ConnectorResource[] = [{ type: "stripe", scopes: [] }];
       mockInstallStripe.mockRejectedValue(new Error("Stripe install timeout"));
 
       const result = await pushConnectors(local);
@@ -693,9 +681,7 @@ describe("pushConnectors", () => {
     });
 
     it("returns error when getStripeStatus fails and local Stripe exists", async () => {
-      const local: ConnectorResource[] = [
-        { type: "stripe", scopes: [] },
-      ];
+      const local: ConnectorResource[] = [{ type: "stripe", scopes: [] }];
       mockGetStripeStatus.mockRejectedValue(new Error("Status check failed"));
 
       const result = await pushConnectors(local);
@@ -822,9 +808,7 @@ describe("pullAllConnectors", () => {
 
     const result = await pullAllConnectors();
 
-    expect(result).toEqual([
-      { type: "stripe", scopes: [] },
-    ]);
+    expect(result).toEqual([{ type: "stripe", scopes: [] }]);
   });
 
   it("returns empty array when no connectors exist remotely", async () => {
