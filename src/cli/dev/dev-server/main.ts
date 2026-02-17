@@ -8,6 +8,8 @@ import { createDevLogger } from "@/cli/dev/createDevLogger.js";
 import { FunctionManager } from "@/cli/dev/dev-server/function-manager.js";
 import { createFunctionRouter } from "@/cli/dev/dev-server/routes/functions.js";
 import type { BackendFunction } from "@/core/resources/function/schema.js";
+import { createEntityRoutes } from './routes/entities';
+import { Database } from './database';
 
 const DEFAULT_PORT = 4400;
 const BASE44_APP_URL = "https://base44.app";
@@ -67,6 +69,10 @@ export async function createDevServer(
     const functionRoutes = createFunctionRouter(functionManager, devLogger);
     app.use("/api/apps/:appId/functions", functionRoutes);
   }
+
+  const db = new Database(entities);
+  const entityRoutes = createEntityRoutes(db, devLogger);
+  app.use("/api/apps/:appId/entities", entityRoutes);
 
   app.use((req, res, next) => {
     return remoteProxy(req, res, next);
