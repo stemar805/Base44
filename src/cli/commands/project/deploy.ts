@@ -154,9 +154,9 @@ async function handleOAuthConnectors(
 }
 
 function printStripeResult(r: StripeSyncResult): void {
-  log.success(`Provisioned: Stripe`);
+  log.success("Stripe sandbox provisioned");
   if (r.claimUrl) {
-    log.info(`  Claim your Stripe account: ${theme.colors.links(r.claimUrl)}`);
+    log.info(`  Claim your Stripe sandbox: ${theme.colors.links(r.claimUrl)}`);
   }
   log.info(`  Connectors dashboard: ${theme.colors.links(getConnectorsUrl())}`);
 }

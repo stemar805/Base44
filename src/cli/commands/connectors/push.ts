@@ -63,10 +63,10 @@ function printSummary(
   log.info(theme.styles.bold("Summary:"));
 
   if (provisioned) {
-    log.success("Provisioned: Stripe");
+    log.success("Stripe sandbox provisioned");
     if (provisioned.claimUrl) {
       log.info(
-        `  Claim your Stripe account: ${theme.colors.links(provisioned.claimUrl)}`,
+        `  Claim your Stripe sandbox: ${theme.colors.links(provisioned.claimUrl)}`,
       );
     }
     log.info(

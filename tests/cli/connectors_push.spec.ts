@@ -146,7 +146,7 @@ describe("connectors push command", () => {
 
       t.expectResult(result).toSucceed();
       t.expectResult(result).toContain("Found 2 connectors to push");
-      t.expectResult(result).toContain("Provisioned: Stripe");
+      t.expectResult(result).toContain("Stripe sandbox provisioned");
       t.expectResult(result).toContain("connect.stripe.com/setup/claim/xxx");
       t.expectResult(result).toContain("Connectors dashboard");
     });

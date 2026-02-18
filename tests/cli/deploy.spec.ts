@@ -191,7 +191,7 @@ describe("deploy command (unified)", () => {
     t.expectResult(result).toSucceed();
     t.expectResult(result).toContain("Deployment completed");
     t.expectResult(result).toContain("2 connectors");
-    t.expectResult(result).toContain("Provisioned: Stripe");
+    t.expectResult(result).toContain("Stripe sandbox provisioned");
     t.expectResult(result).toContain("connect.stripe.com/setup/claim/xxx");
     t.expectResult(result).toContain("Connectors dashboard");
   });
