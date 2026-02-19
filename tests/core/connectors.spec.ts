@@ -1,17 +1,26 @@
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { InvalidInputError } from "../../src/core/errors.js";
-import * as api from "../../src/core/resources/connector/api.js";
 import {
   readAllConnectors,
   writeConnectors,
 } from "../../src/core/resources/connector/config.js";
 import { pushConnectors } from "../../src/core/resources/connector/push.js";
 import type { ConnectorResource } from "../../src/core/resources/connector/schema.js";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
-vi.mock("../../src/core/resources/connector/api.js");
+const mockListConnectors = vi.fn();
+const mockSetConnector = vi.fn();
+const mockRemoveConnector = vi.fn();
+const mockGetOAuthStatus = vi.fn();
+
+vi.mock("../../src/core/resources/connector/api.js", () => ({
+  listConnectors: mockListConnectors,
+  setConnector: mockSetConnector,
+  removeConnector: mockRemoveConnector,
+  getOAuthStatus: mockGetOAuthStatus,
+}));
 
 const FIXTURES_DIR = resolve(__dirname, "../fixtures");
 
@@ -287,10 +296,6 @@ describe("writeConnectors", () => {
   });
 });
 
-const mockListConnectors = vi.mocked(api.listConnectors);
-const mockSetConnector = vi.mocked(api.setConnector);
-const mockRemoveConnector = vi.mocked(api.removeConnector);
-
 describe("pushConnectors", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -300,7 +305,7 @@ describe("pushConnectors", () => {
   it("returns empty results when no local or upstream connectors", async () => {
     const result = await pushConnectors([]);
     expect(result.results).toEqual([]);
-    expect(mockListConnectors).toHaveBeenCalledOnce();
+    expect(mockListConnectors).toHaveBeenCalledTimes(1);
   });
 
   it("syncs local connectors", async () => {

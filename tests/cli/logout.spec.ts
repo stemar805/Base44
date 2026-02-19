@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import { setupCLITests } from "./testkit/index.js";
+import { describe, expect, it } from "bun:test";
 
 describe("logout command", () => {
   const t = setupCLITests();

@@ -1,5 +1,5 @@
-import { describe, it } from "vitest";
 import { setupCLITests } from "./testkit/index.js";
+import { describe, it } from "bun:test";
 
 describe("upgrade notification", () => {
   const t = setupCLITests();
