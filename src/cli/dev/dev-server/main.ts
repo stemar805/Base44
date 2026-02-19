@@ -7,14 +7,20 @@ import { createProxyMiddleware } from "http-proxy-middleware";
 import { createDevLogger } from "@/cli/dev/createDevLogger.js";
 import { FunctionManager } from "@/cli/dev/dev-server/function-manager.js";
 import { createFunctionRouter } from "@/cli/dev/dev-server/routes/functions.js";
+import type { Entity } from "@/core/resources/entity/schema.js";
 import type { BackendFunction } from "@/core/resources/function/schema.js";
+import { Database } from "./database";
+import { createEntityRoutes } from "./routes/entities";
 
 const DEFAULT_PORT = 4400;
 const BASE44_APP_URL = "https://base44.app";
 
 interface DevServerOptions {
   port?: number;
-  loadResources: () => Promise<{ functions: BackendFunction[] }>;
+  loadResources: () => Promise<{
+    functions: BackendFunction[];
+    entities: Entity[];
+  }>;
 }
 
 interface DevServerResult {
@@ -28,7 +34,7 @@ export async function createDevServer(
   const { port: userPort } = options;
   const port = userPort ?? (await getPort({ port: DEFAULT_PORT }));
 
-  const { functions } = await options.loadResources();
+  const { functions, entities } = await options.loadResources();
 
   const app = express();
 
@@ -67,6 +73,10 @@ export async function createDevServer(
     const functionRoutes = createFunctionRouter(functionManager, devLogger);
     app.use("/api/apps/:appId/functions", functionRoutes);
   }
+
+  const db = new Database(entities);
+  const entityRoutes = createEntityRoutes(db, devLogger, remoteProxy);
+  app.use("/api/apps/:appId/entities", entityRoutes);
 
   app.use((req, res, next) => {
     return remoteProxy(req, res, next);
