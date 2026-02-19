@@ -1,5 +1,5 @@
 import type { Request, RequestHandler, Response, Router } from "express";
-import { Router as createRouter } from "express";
+import { Router as createRouter, json } from "express";
 import { nanoid } from "nanoid";
 import type { Logger } from "../../createDevLogger.js";
 import type { Database } from "../database.js";
@@ -57,6 +57,7 @@ export function createEntityRoutes(
   remoteProxy: RequestHandler,
 ): Router {
   const router = createRouter({ mergeParams: true });
+  const parseBody = json();
 
   router.get("/User/me", (req, res, next) => {
     req.url = req.originalUrl;
@@ -149,6 +150,7 @@ export function createEntityRoutes(
 
   router.post(
     "/:entityName",
+    parseBody,
     async (req: Request<EntityParams>, res: Response) => {
       const { entityName } = req.params;
       const collection = db.getCollection(entityName);
@@ -178,6 +180,7 @@ export function createEntityRoutes(
 
   router.post(
     "/:entityName/bulk",
+    parseBody,
     async (req: Request<EntityParams>, res: Response) => {
       const { entityName } = req.params;
       const collection = db.getCollection(entityName);
@@ -217,6 +220,7 @@ export function createEntityRoutes(
 
   router.put(
     "/:entityName/:id",
+    parseBody,
     async (req: Request<EntityParams>, res: Response) => {
       const { entityName, id } = req.params;
       const collection = db.getCollection(entityName);
@@ -284,6 +288,7 @@ export function createEntityRoutes(
 
   router.delete(
     "/:entityName",
+    parseBody,
     async (req: Request<EntityParams>, res: Response) => {
       const { entityName } = req.params;
       const collection = db.getCollection(entityName);
