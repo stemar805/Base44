@@ -75,7 +75,7 @@ export async function createDevServer(
   }
 
   const db = new Database(entities);
-  const entityRoutes = createEntityRoutes(db, devLogger);
+  const entityRoutes = createEntityRoutes(db, devLogger, remoteProxy);
   app.use("/api/apps/:appId/entities", entityRoutes);
 
   app.use((req, res, next) => {

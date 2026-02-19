@@ -1,4 +1,4 @@
-import type { Request, Response, Router } from "express";
+import type { Request, RequestHandler, Response, Router } from "express";
 import { Router as createRouter } from "express";
 import { nanoid } from "nanoid";
 import type { Logger } from "../../createDevLogger.js";
@@ -51,12 +51,16 @@ function parseFields(
 /**
  * Create entity routes for the dev server.
  */
-export function createEntityRoutes(db: Database, logger: Logger): Router {
+export function createEntityRoutes(
+  db: Database,
+  logger: Logger,
+  remoteProxy: RequestHandler,
+): Router {
   const router = createRouter({ mergeParams: true });
 
-  // GET /entities/User/me - Return empty object for current user
-  router.get("/User/:anyName", (_req, res) => {
-    res.json({});
+  router.get("/User/me", (req, res, next) => {
+    req.url = req.originalUrl;
+    remoteProxy(req, res, next);
   });
 
   router.get(
